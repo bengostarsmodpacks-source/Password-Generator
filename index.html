@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Password Generator</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:#0f172a;
+      color:white;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .container{
+      background:#1e293b;
+      width:400px;
+      max-width:100%;
+      padding:30px;
+      border-radius:20px;
+      box-shadow:0 0 25px rgba(0,0,0,0.4);
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:25px;
+      color:#38bdf8;
+    }
+
+    .password-box{
+      display:flex;
+      margin-bottom:20px;
+      width:100%;
+      overflow:hidden;
+    }
+
+    .password-box input{
+      flex:1;
+      min-width:0;
+      padding:15px;
+      border:none;
+      outline:none;
+      border-radius:10px 0 0 10px;
+      background:#334155;
+      color:white;
+      font-size:16px;
+
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .password-box button{
+      width:60px;
+      flex-shrink:0;
+      border:none;
+      cursor:pointer;
+      background:#38bdf8;
+      color:black;
+      font-size:20px;
+      border-radius:0 10px 10px 0;
+      transition:0.2s;
+    }
+
+    .password-box button:hover{
+      background:#0ea5e9;
+    }
+
+    .settings{
+      margin-top:20px;
+    }
+
+    .setting{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin:15px 0;
+    }
+
+    input[type="range"]{
+      width:100%;
+      margin-top:10px;
+    }
+
+    .generate-btn{
+      width:100%;
+      padding:15px;
+      margin-top:25px;
+      border:none;
+      border-radius:10px;
+      background:#22c55e;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.2s;
+    }
+
+    .generate-btn:hover{
+      background:#16a34a;
+    }
+
+    .strength{
+      margin-top:20px;
+    }
+
+    .bar{
+      width:100%;
+      height:10px;
+      background:#334155;
+      border-radius:10px;
+      overflow:hidden;
+      margin-top:8px;
+    }
+
+    .fill{
+      height:100%;
+      width:0%;
+      transition:0.3s;
+    }
+
+    .weak{
+      background:#ef4444;
+      width:25%;
+    }
+
+    .medium{
+      background:#f59e0b;
+      width:60%;
+    }
+
+    .strong{
+      background:#22c55e;
+      width:100%;
+    }
+
+    .length-value{
+      color:#38bdf8;
+      font-weight:bold;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <h1>Password Generator</h1>
+
+    <div class="password-box">
+      <input type="text" id="password" readonly>
+      <button onclick="copyPassword()">📋</button>
+    </div>
+
+    <div class="settings">
+
+      <div class="setting">
+        <label>Length</label>
+        <span class="length-value" id="lengthValue">12</span>
+      </div>
+
+      <input type="range" min="4" max="40" value="12" id="lengthSlider">
+
+      <div class="setting">
+        <label>Uppercase</label>
+        <input type="checkbox" id="uppercase" checked>
+      </div>
+
+      <div class="setting">
+        <label>Lowercase</label>
+        <input type="checkbox" id="lowercase" checked>
+      </div>
+
+      <div class="setting">
+        <label>Numbers</label>
+        <input type="checkbox" id="numbers" checked>
+      </div>
+
+      <div class="setting">
+        <label>Symbols</label>
+        <input type="checkbox" id="symbols" checked>
+      </div>
+
+    </div>
+
+    <button class="generate-btn" onclick="generatePassword()">
+      Generate Password
+    </button>
+
+    <div class="strength">
+      <p>Strength: <span id="strengthText">Medium</span></p>
+
+      <div class="bar">
+        <div class="fill medium" id="strengthBar"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+
+    const passwordField = document.getElementById("password");
+    const lengthSlider = document.getElementById("lengthSlider");
+    const lengthValue = document.getElementById("lengthValue");
+
+    lengthSlider.addEventListener("input", () => {
+      lengthValue.textContent = lengthSlider.value;
+    });
+
+    function generatePassword(){
+
+      const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const lower = "abcdefghijklmnopqrstuvwxyz";
+      const numbers = "0123456789";
+      const symbols = "!@#$%^&*()_+[]{}<>?/";
+
+      let chars = "";
+
+      if(document.getElementById("uppercase").checked)
+        chars += upper;
+
+      if(document.getElementById("lowercase").checked)
+        chars += lower;
+
+      if(document.getElementById("numbers").checked)
+        chars += numbers;
+
+      if(document.getElementById("symbols").checked)
+        chars += symbols;
+
+      if(chars === ""){
+        alert("Select at least one option!");
+        return;
+      }
+
+      let password = "";
+      const length = parseInt(lengthSlider.value);
+
+      for(let i = 0; i < length; i++){
+        const randomIndex = Math.floor(Math.random() * chars.length);
+        password += chars[randomIndex];
+      }
+
+      passwordField.value = password;
+
+      updateStrength(password);
+    }
+
+    function updateStrength(password){
+
+      const strengthText = document.getElementById("strengthText");
+      const strengthBar = document.getElementById("strengthBar");
+
+      let strength = 0;
+
+      if(password.length >= 8) strength++;
+      if(password.length >= 12) strength++;
+      if(/[A-Z]/.test(password)) strength++;
+      if(/[0-9]/.test(password)) strength++;
+      if(/[^A-Za-z0-9]/.test(password)) strength++;
+
+      strengthBar.className = "fill";
+
+      if(strength <= 2){
+        strengthText.textContent = "Weak";
+        strengthBar.classList.add("weak");
+      }
+      else if(strength <= 4){
+        strengthText.textContent = "Medium";
+        strengthBar.classList.add("medium");
+      }
+      else{
+        strengthText.textContent = "Strong";
+        strengthBar.classList.add("strong");
+      }
+    }
+
+    function copyPassword(){
+
+      if(passwordField.value === ""){
+        alert("Generate a password first!");
+        return;
+      }
+
+      navigator.clipboard.writeText(passwordField.value);
+
+      alert("Password copied!");
+    }
+
+    generatePassword();
+
+  </script>
+
+</body>
+</html>
